@@ -2,17 +2,26 @@
 
 ## Colours
 
-| Part | Main | Shade |
-| --- | --- | --- |
-| Mask, left | `#D92B3A` | `#A91B2C` |
-| Mask, right | `#2F4FD8` | `#1F36A6` |
-| Ribbon | `#E3B04B` | `#A87420` |
-| Diamond | `#1B6B6B` | None |
-| Terminal case | `#DCD5C6` | `#B3AA98` |
-| Screen and eyes | `#0B1512` | None |
-| Prompt | `#4BF08A` | None |
-| Name on a light background | `#14202B` | None |
-| Name on a dark background | `#F4F1EA` | None |
+| Part | Main | Shade | Cut edge of the eye |
+| --- | --- | --- | --- |
+| Mask, left | `#D92B3A` | `#7E1220` | `#F0707A` |
+| Mask, right | `#2F4FD8` | `#16277A` | `#7F97F5` |
+| Ribbon | `#E3B04B` | `#A87420` | None |
+| Diamond | `#1B6B6B` | None | None |
+| Terminal case | `#DCD5C6` | `#B3AA98` | None |
+| Screen and eyes | `#0B1512` | None | None |
+| Prompt | `#4BF08A` | None | None |
+| Name on a light background | `#14202B` | None | None |
+| Name on a dark background | `#F4F1EA` | None | None |
+
+## Depth
+
+The light comes from the top left. The `relief` function adds black and white layers
+with some transparency, so the same layers shade the two halves of the mask. The small
+icon and the one-colour marks are flat, because the relief is not clear on them.
+
+SVG blur filters make the soft shadows. If a program does not support these filters,
+use the PNG file.
 
 ## Rules
 

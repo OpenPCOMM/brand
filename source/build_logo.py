@@ -41,9 +41,11 @@ class Palette:
     """Colours for one logo variant."""
 
     red: str = "#D92B3A"
-    red_shade: str = "#A91B2C"
+    red_shade: str = "#7E1220"
+    red_edge: str = "#F0707A"
     blue: str = "#2F4FD8"
-    blue_shade: str = "#1F36A6"
+    blue_shade: str = "#16277A"
+    blue_edge: str = "#7F97F5"
     gold: str = "#E3B04B"
     gold_shade: str = "#A87420"
     teal: str = "#1B6B6B"
@@ -140,47 +142,107 @@ def ribbon(curves, nib, palette, front_side=1, tail=(0, 0)):
     )
 
 
-def eyes(palette, prompt=True):
-    """Draw the eye openings. With prompt, show ">" and "_" in them."""
+def eyes(palette, prompt=True, depth=True):
+    """Draw the eye openings.
+
+    prompt: show ">" and "_" in the openings.
+    depth: show the cut edge of the mask material around each opening.
+    """
     left, right = EYE_CENTRES
-    parts = [
-        f'<path d="{EYE_OUTLINE}" fill="{palette.screen}" '
-        f'transform="translate({x} -10){flip}"/>'
-        for x, flip in ((left, ""), (right, "scale(-1 1)"))
-    ]
+    parts = []
+    for x, flip, edge in ((left, "", palette.red_edge), (right, "scale(-1 1)", palette.blue_edge)):
+        place = f'transform="translate({x} -10){flip}"'
+        if depth:
+            # The light comes from above, so it falls on the lower cut edge.
+            parts.append(
+                f'<path d="{EYE_OUTLINE}" fill="{edge}" {place}/>'
+                f'<path d="{EYE_OUTLINE}" fill="{palette.screen}" '
+                f'transform="translate({x} -13.5){flip}scale(.95 .84)"/>'
+            )
+        else:
+            parts.append(f'<path d="{EYE_OUTLINE}" fill="{palette.screen}" {place}/>')
     if prompt:
         parts.append(
-            f'<path d="M{left - 13} -24L{left + 9} -10L{left - 13} 4" fill="none" '
-            f'stroke="{palette.phosphor}" stroke-width="9" '
+            f'<path d="M{left - 12} -26L{left + 8} -13.5L{left - 12} -1" fill="none" '
+            f'stroke="{palette.phosphor}" stroke-width="8" '
             'stroke-linejoin="round" stroke-linecap="round"/>'
-            f'<rect x="{right - 19}" y="-6" width="38" height="9" rx="2" '
+            f'<rect x="{right - 18}" y="-10" width="36" height="8" rx="2" '
             f'fill="{palette.phosphor}"/>'
         )
     return "".join(parts)
 
 
-def mask(palette, prompt=True, shading=True):
+def halves(red, blue):
+    """Fill the mask outline with two colours that meet at the S-curve."""
+    return (
+        f'<g clip-path="url(#mask)"><path d="M-210-120H210V110H-210Z" fill="{red}"/>'
+        f'<path d="{MASK_SPLIT}" fill="{blue}"/></g>'
+    )
+
+
+def mirrored(path):
+    """Return SVG for a path and its mirror image about the nose."""
+    return f'<path d="{path}"/><path d="{path}" transform="scale(-1 1)"/>'
+
+
+def relief():
+    """Draw the light and shadow that give the mask its shape.
+
+    All layers are black or white with some transparency. Thus the same
+    layers shade the red half and the blue half. The light comes from the
+    top left.
+    """
+    def layer(blur, colour, opacity, body, stroke=0):
+        """Group body with one blur, colour and opacity. stroke 0 means fill."""
+        paint = (
+            f'fill="none" stroke="{colour}" stroke-width="{stroke}" stroke-linecap="round"'
+            if stroke else f'fill="{colour}"'
+        )
+        return f'<g filter="url(#blur{blur})" opacity="{opacity}" {paint}>{body}</g>'
+
+    outline = f'<path d="{MASK_OUTLINE}"/>'
+    return '<g clip-path="url(#mask)">' + "".join((
+        # The surface curves away at the edge, most of all at the lower right.
+        layer(14, "#000", .42, f'<path d="{MASK_OUTLINE}" transform="translate(-7 -9)"/>', 34),
+        # Eye sockets, deepest below the brow and next to the nose.
+        layer(9, "#000", .42, mirrored("M-150-14C-130-50-66-52-34-14C-30 6-52 14-90 14C-126 14-146 4-150-14Z")),
+        # Sides and lower face of the nose.
+        layer(5, "#000", .34, mirrored("M-25-26C-27 2-44 22-49 46C-42 62-30 58-20 52C-28 30-14 0-14-26Z")),
+        layer(5, "#000", .34, '<path d="M-40 66C-26 46-12 53 0 53C12 53 26 46 40 66L30 82H-30Z"/>'),
+        # Brow, cheeks and nose ridge catch the light.
+        layer(9, "#fff", .5, mirrored("M-160-56C-134-86-74-88-38-60"), 20),
+        layer(9, "#fff", .3, mirrored("M-142 34C-120 54-90 60-66 48"), 20),
+        layer(5, "#fff", .42, '<path d="M-3-50C-5-20-5 8-4 32"/>', 13),
+        layer(4, "#fff", .5, '<ellipse cx="-5" cy="31" rx="14" ry="9"/>'),
+        # Gloss from the main light and a thin line on the top edge.
+        layer(4, "#fff", .55, '<path d="M-168-50C-150-76-124-86-100-87"/>', 8),
+        layer(1, "#fff", .5, f'<path d="{MASK_OUTLINE}" transform="translate(1.5 3)"/>', 2.5),
+        layer(4, "#000", .3, f'<path d="{MASK_OUTLINE}" transform="translate(-2 -3)"/>', 8),
+    )) + "</g>"
+
+
+def mask(palette, prompt=True, depth=True):
     """Draw the two-colour mask around the origin, without the tilt.
 
     prompt: show the terminal prompt in the eyes.
-    shading: add the brow, nose and cheek shapes. Omit them at small sizes.
+    depth: add the edge, the relief and the cast shadow. Omit them at small sizes.
     """
-    shade = ""
-    if shading:
-        shade = (
-            # Lower rim in shadow.
-            f'<path d="M-204-22C-204 44-142 98-80 98C-44 98-34 68 0 68C34 68 44 98 80 98'
-            f'V120H-220V-22ZM-204-22C-196 30-140 78-84 80C-44 82-36 50 0 50'
-            f'C36 50 44 82 84 80C100 80 110 78 122 74L130 120H-220Z" '
-            f'fill="{palette.red_shade}" fill-rule="evenodd"/>'
-            f'<path d="M204-22C196 30 150 68 104 78L112 120H220V-22Z" fill="{palette.blue_shade}"/>'
+    front = halves(palette.red, palette.blue)
+    if depth:
+        blurs = "".join(
+            f'<filter id="blur{size}" filterUnits="userSpaceOnUse" x="-280" y="-190" '
+            f'width="560" height="400"><feGaussianBlur stdDeviation="{size}"/></filter>'
+            for size in (1, 4, 5, 9, 14)
+        )
+        front = (
+            f"{blurs}"
+            f'<path d="{MASK_OUTLINE}" transform="translate(9 20)" opacity=".45" filter="url(#blur9)"/>'
+            f'<g transform="translate(2 8)">{halves(palette.red_shade, palette.blue_shade)}</g>'
+            f"{front}{relief()}"
         )
     return (
         f'<clipPath id="mask"><path d="{MASK_OUTLINE}"/></clipPath>'
-        f'<g clip-path="url(#mask)">'
-        f'<path d="M-210-120H210V110H-210Z" fill="{palette.red}"/>'
-        f'<path d="{MASK_SPLIT}" fill="{palette.blue}"/>{shade}</g>'
-        + eyes(palette, prompt)
+        + front + eyes(palette, prompt, depth)
     )
 
 
@@ -206,7 +268,7 @@ def terminal(palette):
         f'<path d="M132 298V66a14 14 0 0 1 14-14h8v260h-8a14 14 0 0 1-14-14Z" fill="{palette.case_shade}"/>'
         f'<rect x="154" y="72" width="206" height="220" rx="10" fill="{palette.screen}"/>{text}'
         f'<path d="M146 386H366L378 430H134Z" fill="{palette.case}"/>'
-        f'<path d="M134 430H378V436a4 4 0 0 1-4 4H138a4 4 0 0 1-4-4Z" fill="{palette.case_shade}"/>{keys}'
+        f'<path d="M134 429.5H378V436a4 4 0 0 1-4 4H138a4 4 0 0 1-4-4Z" fill="{palette.case_shade}"/>{keys}'
     )
 
 
@@ -249,14 +311,14 @@ def emblem(palette):
 
 def icon(palette):
     """Draw the application icon: diamond and mask only."""
-    return diamond(palette, 240) + placed_mask(palette, 1.16, 256)
+    return diamond(palette, 240) + placed_mask(palette, 1.1, 252)
 
 
 def small_icon(palette):
     """Draw the icon for 32 pixels and less: a level, larger mask."""
     return (
         f'<g transform="translate(256 262)scale(1.24)">'
-        f"{mask(palette, prompt=False, shading=False)}</g>"
+        f"{mask(palette, prompt=False, depth=False)}</g>"
     )
 
 
