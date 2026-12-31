@@ -35,7 +35,8 @@ Do not edit the files in `logo/`. The script `source/build_logo.py` makes them.
 
 1. Install Python 3.10 or later.
 2. Install the packages: `pip install -r source/requirements.txt`
-3. Change the shapes or the `Palette` class in `source/build_logo.py`.
+3. Change the shapes or the `Palette` class in `source/build_logo.py`. The file
+   `source/svg_tools.py` contains the general drawing and export functions.
 4. Run the script: `python source/build_logo.py`
 5. Examine the new files in `logo/`.
 6. Commit the script and the new files together.
@@ -45,3 +46,14 @@ Do not edit the files in `logo/`. The script `source/build_logo.py` makes them.
 The name uses Libre Bodoni Medium. The script converts the letters to outlines, so
 the logo does not need the font. The SIL Open Font License applies to the font. See
 `source/LibreBodoni-LICENSE.txt`.
+
+## Licenses
+
+| Files | License |
+| --- | --- |
+| `logo/`, `source/build_logo.py` | `LICENSE-ARTWORK.md` |
+| `source/svg_tools.py` and all other files | `LICENSE` (AGPL-3.0-only) |
+| `source/LibreBodoni-Medium.woff2` | `source/LibreBodoni-LICENSE.txt` |
+
+Do not put shapes or colours of the logo in `source/svg_tools.py`. The AGPL lets other
+persons change and share that file.

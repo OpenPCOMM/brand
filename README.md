@@ -21,5 +21,11 @@ Communications box. The eyes of the mask show a terminal prompt, `>_`.
 
 Each SVG file has a PNG copy. See [DETAILS.md](DETAILS.md) for colours, rules and build steps.
 
+## License
+
+- **Artwork:** all rights reserved, with a few [permitted uses](LICENSE-ARTWORK.md).
+- **Code:** [AGPL-3.0-only](LICENSE).
+- **Commercial license:** [available for both](COMMERCIAL.md).
+
 OpenPCOMM is an independent project. IBM does not sponsor or endorse it. IBM is a
 trademark of International Business Machines Corporation.
