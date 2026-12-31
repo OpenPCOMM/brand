@@ -1,1 +1,25 @@
-# brand
+# OpenPCOMM brand
+
+The OpenPCOMM logo and the files you need to use it.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="logo/openpcomm-lockup-dark.svg">
+  <img src="logo/openpcomm-lockup-light.svg" alt="OpenPCOMM" width="640">
+</picture>
+
+The red and blue mask, gold ribbons and teal diamond recall the 1990s Personal
+Communications box. The eyes of the mask show a terminal prompt, `>_`.
+
+| Use | File |
+| --- | --- |
+| Website headers and documents | `logo/openpcomm-lockup-light.svg` or `-dark.svg` |
+| Large picture without the name | `logo/openpcomm-emblem.svg` |
+| Application icon and avatar | `logo/openpcomm-icon.svg` |
+| Favicon and icons of 32 pixels or less | `logo/openpcomm-icon-small.svg` |
+| Windows program icon | `logo/openpcomm.ico` |
+| One-colour printing | `logo/openpcomm-mono-black.svg` or `-white.svg` |
+
+Each SVG file has a PNG copy. See [DETAILS.md](DETAILS.md) for colours, rules and build steps.
+
+OpenPCOMM is an independent project. IBM does not sponsor or endorse it. IBM is a
+trademark of International Business Machines Corporation.
