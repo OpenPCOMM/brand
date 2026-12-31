@@ -24,18 +24,18 @@ ICO_SIZES = (16, 24, 32, 48, 64, 128, 256)
 # Mask geometry. The origin is the bridge of the nose, before the tilt.
 MASK_TILT = 9
 MASK_OUTLINE = (
-    "M0-90C-28-90-48-105-88-111C-124-116-158-115-180-106C-202-97-210-80-206-58"
-    "C-199-18-180 24-148 55C-124 79-104 92-80 92C-46 92-30 62 0 62"
-    "C30 62 46 92 80 92C104 92 124 79 148 55C180 24 199-18 206-58"
-    "C210-80 202-97 180-106C158-115 124-116 88-111C48-105 28-90 0-90Z"
+    "M0-84C-28-84-50-99-88-106C-134-114-176-118-211-135C-219-139-226-133-224-124"
+    "C-214-62-190 14-148 55C-124 79-104 92-80 92C-46 92-30 62 0 62"
+    "C30 62 46 92 80 92C104 92 124 79 148 55C190 14 214-62 224-124"
+    "C226-133 219-139 211-135C176-118 134-114 88-106C50-99 28-84 0-84Z"
 )
 # The blue half is everything above this S-curve.
 MASK_SPLIT = (
-    "M-112-130C-102-70-46-82-26-48C-12-24 4-26 20 0C46 42 96 34 124 120L260 120V-130Z"
+    "M-116-145C-102-70-46-82-26-48C-12-24 4-26 20 0C46 42 96 34 124 120L260 120V-145Z"
 )
 EYE_CENTRES = (-92, 92)
 # The left eye. Its outer corner is higher than its inner corner.
-EYE_OUTLINE = "M-59-12C-34-37 26-37 52 8C28 31-32 31-59-12Z"
+EYE_OUTLINE = "M-66-23C-34-37 27-38 52 8C28 32-34 32-66-23Z"
 
 
 @dataclass(frozen=True)
@@ -177,7 +177,7 @@ def eyes(palette, prompt=True, depth=True):
 def halves(red, blue):
     """Fill the mask outline with two colours that meet at the S-curve."""
     return (
-        f'<g clip-path="url(#mask)"><path d="M-225-125H225V110H-225Z" fill="{red}"/>'
+        f'<g clip-path="url(#mask)"><path d="M-235-145H235V110H-235Z" fill="{red}"/>'
         f'<path d="{MASK_SPLIT}" fill="{blue}"/></g>'
     )
 
@@ -207,17 +207,17 @@ def relief():
         # The surface curves away at the edge, most of all at the lower right.
         layer(14, "#000", .42, f'<path d="{MASK_OUTLINE}" transform="translate(-7 -9)"/>', 34),
         # Eye sockets, deepest below the brow and next to the nose.
-        layer(9, "#000", .42, mirrored("M-158-28C-132-58-64-56-34-10C-32 8-54 12-88 10C-124 8-148-6-158-28Z")),
+        layer(9, "#000", .42, mirrored("M-170-42C-134-60-64-56-34-10C-32 8-54 12-88 10C-124 8-148-6-158-28Z")),
         # Sides and lower face of the nose.
         layer(5, "#000", .34, mirrored("M-20-28C-21 0-33 20-37 42C-32 56-23 54-15 48C-21 28-11 0-11-28Z")),
         layer(5, "#000", .34, '<path d="M-31 62C-20 44-9 49 0 49C9 49 20 44 31 62L24 78H-24Z"/>'),
         # Brow, cheeks and nose ridge catch the light.
-        layer(9, "#fff", .5, mirrored("M-172-74C-142-93-80-90-42-58"), 20),
+        layer(9, "#fff", .5, mirrored("M-184-92C-146-92-82-90-42-56"), 20),
         layer(9, "#fff", .3, mirrored("M-148 14C-126 44-94 56-68 46"), 20),
         layer(5, "#fff", .42, '<path d="M-2-48C-4-20-4 6-3 28"/>', 9),
         layer(4, "#fff", .5, '<ellipse cx="-3" cy="29" rx="10" ry="7"/>'),
         # Gloss from the main light and a thin line on the top edge.
-        layer(4, "#fff", .55, '<path d="M-180-80C-160-97-128-97-104-92"/>', 8),
+        layer(4, "#fff", .55, '<path d="M-198-108C-168-102-134-98-106-90"/>', 8),
         layer(1, "#fff", .5, f'<path d="{MASK_OUTLINE}" transform="translate(1.5 3)"/>', 2.5),
         layer(4, "#000", .3, f'<path d="{MASK_OUTLINE}" transform="translate(-2 -3)"/>', 8),
     )) + "</g>"
@@ -236,10 +236,16 @@ def mask(palette, prompt=True, depth=True):
             f'width="560" height="400"><feGaussianBlur stdDeviation="{size}"/></filter>'
             for size in (1, 4, 5, 9, 14)
         )
+        # Small steps give the points of the mask a continuous edge.
+        edge = "".join(
+            f'<g transform="translate({y / 4:g} {y})">'
+            f"{halves(palette.red_shade, palette.blue_shade)}</g>"
+            for y in (8, 6, 4, 2)
+        )
         front = (
             f"{blurs}"
             f'<path d="{MASK_OUTLINE}" transform="translate(9 20)" opacity=".45" filter="url(#blur9)"/>'
-            f'<g transform="translate(2 8)">{halves(palette.red_shade, palette.blue_shade)}</g>'
+            f"{edge}"
             f"{front}{relief()}"
         )
     return (
@@ -313,13 +319,13 @@ def emblem(palette):
 
 def icon(palette):
     """Draw the application icon: diamond and mask only."""
-    return diamond(palette, 240) + placed_mask(palette, 1.08, 256)
+    return diamond(palette, 240) + placed_mask(palette, .97, 270)
 
 
 def small_icon(palette):
     """Draw the icon for 32 pixels and less: a level, larger mask."""
     return (
-        f'<g transform="translate(256 268)scale(1.2)">'
+        f'<g transform="translate(256 280)scale(1.12)">'
         f"{mask(palette, prompt=False, depth=False)}</g>"
     )
 
@@ -329,13 +335,13 @@ def mono(colour):
     curve = MASK_SPLIT.split("L260")[0]
     left, right = EYE_CENTRES
     return (
-        '<mask id="cut" maskUnits="userSpaceOnUse" x="-225" y="-125" width="450" height="235">'
+        '<mask id="cut" maskUnits="userSpaceOnUse" x="-235" y="-145" width="470" height="255">'
         f'<path d="{MASK_OUTLINE}" fill="#fff"/>'
         f'<path d="{curve}" fill="none" stroke="#000" stroke-width="13"/>'
         f'<path d="{EYE_OUTLINE}" transform="translate({left} -10)"/>'
         f'<path d="{EYE_OUTLINE}" transform="translate({right} -10)scale(-1 1)"/></mask>'
-        f'<g transform="translate(256 256)rotate({MASK_TILT})scale(1.14)">'
-        f'<path d="M-225-125H225V110H-225Z" fill="{colour}" mask="url(#cut)"/></g>'
+        f'<g transform="translate(248 274)rotate({MASK_TILT})scale(1.05)">'
+        f'<path d="M-235-145H235V110H-235Z" fill="{colour}" mask="url(#cut)"/></g>'
     )
 
 
