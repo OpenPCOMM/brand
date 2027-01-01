@@ -1,6 +1,7 @@
 # OpenPCOMM brand
 
-The OpenPCOMM logo and the files you need to use it.
+The logo of [OpenPCOMM](https://github.com/OpenPCOMM/PCOMM), an open-source terminal
+emulator, and the files you need to use it.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="logo/openpcomm-lockup-dark.svg">
