@@ -12,14 +12,19 @@ Communications box. The eyes of the mask show a terminal prompt, `>_`.
 
 | Use | File |
 | --- | --- |
-| Website headers and documents | `logo/openpcomm-lockup-light.svg` or `-dark.svg` |
+| Website headers and documents | `logo/openpcomm-lockup.svg` |
 | Large picture without the name | `logo/openpcomm-emblem.svg` |
-| Application icon and avatar | `logo/openpcomm-icon.svg` |
+| Application icon | `logo/openpcomm-icon.svg` |
 | Favicon and icons of 32 pixels or less | `logo/openpcomm-icon-small.svg` |
+| GitHub and social media avatar | `logo/openpcomm-avatar.png` |
 | Windows program icon | `logo/openpcomm.ico` |
-| One-colour printing | `logo/openpcomm-mono-black.svg` or `-white.svg` |
+| One colour | `logo/openpcomm-mono.svg` |
 
-Each SVG file has a PNG copy. See [DETAILS.md](DETAILS.md) for colours, rules and build steps.
+These SVG files change to dark-mode colours by themselves. For a fixed look, add `-light`
+or `-dark` to the file name (`-black` or `-white` for the one-colour mark). The fixed
+versions also come as PNG files.
+
+See [DETAILS.md](DETAILS.md) for colours, rules and build steps.
 
 ## License
 
