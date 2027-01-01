@@ -133,6 +133,25 @@ def svg(body, view_box, title):
     )
 
 
+def add_dark_mode(content, light, dark):
+    """Return SVG text that changes colours when the viewer uses dark mode.
+
+    The fill and stroke attributes keep the light colours. Thus a program
+    that does not support the media query shows the light logo.
+
+    content: a complete SVG document that uses the light colours.
+    light, dark: the colours of each mode, by name.
+    """
+    rules = "".join(
+        f'svg [{attribute}="{light[name]}"]{{{attribute}:{dark[name]}}}'
+        for name in light
+        for attribute in ("fill", "stroke")
+        if light[name] != dark[name] and f'{attribute}="{light[name]}"' in content
+    )
+    style = f"<style>@media (prefers-color-scheme:dark){{{rules}}}</style>"
+    return content.replace("</title>", f"</title>{style}", 1)
+
+
 def rasterize(content, width):
     """Return a transparent Pillow image of SVG text at the given pixel width."""
     data = resvg_py.svg_to_bytes(svg_string=content, width=width)

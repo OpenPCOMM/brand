@@ -8,17 +8,25 @@ See ../DETAILS.md for the procedure and the design rules.
 # This file contains the artwork. The AGPL does not apply to it. See ../LICENSE-ARTWORK.md.
 
 import argparse
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from functools import partial
 from pathlib import Path
 
 from fontTools.ttLib import TTFont
 
 import svg_tools
-from svg_tools import mirrored, rasterize, ribbon, text_path, write_windows_icon
+from svg_tools import (
+    add_dark_mode,
+    mirrored,
+    rasterize,
+    ribbon,
+    text_path,
+    write_windows_icon,
+)
 
 SOURCE_DIR = Path(__file__).resolve().parent
 OUTPUT_DIR = SOURCE_DIR.parent / "logo"
+svg = partial(svg_tools.svg, title="OpenPCOMM")
 
 # Mask geometry. The origin is the bridge of the nose, before the tilt.
 MASK_TILT = 9
@@ -55,6 +63,26 @@ class Palette:
     screen: str = "#0B1512"
     phosphor: str = "#4BF08A"
     ink: str = "#14202B"
+
+
+LIGHT = Palette()
+# Brighter shapes and lifted shadows keep the outline clear on a dark page.
+DARK = Palette(
+    red="#EC4050",
+    red_shade="#A81F33",
+    red_edge="#FF9AA2",
+    blue="#4568F2",
+    blue_shade="#2C43B8",
+    blue_edge="#A3B5FF",
+    gold="#F0C264",
+    gold_shade="#BD8730",
+    teal="#2A8C8A",
+    case="#C9C2B3",
+    case_shade="#938B7B",
+    ink="#F4F1EA",
+)
+# The mask cut-outs use #000 and #fff, so these colours have six digits.
+MONO_LIGHT, MONO_DARK = Palette(ink="#000000"), Palette(ink="#ffffff")
 
 
 def eyes(palette, prompt=True, depth=True):
@@ -238,8 +266,8 @@ def small_icon(palette):
     )
 
 
-def mono(colour):
-    """Draw the one-colour mask. The eyes and the S-curve are open areas."""
+def mono(palette):
+    """Draw the one-colour mask in the ink colour. The eyes and the S-curve are open areas."""
     curve = MASK_SPLIT.split("L260")[0]
     left, right = EYE_CENTRES
     return (
@@ -249,7 +277,7 @@ def mono(colour):
         f'<path d="{EYE_OUTLINE}" transform="translate({left} -10)"/>'
         f'<path d="{EYE_OUTLINE}" transform="translate({right} -10)scale(-1 1)"/></mask>'
         f'<g transform="translate(248 274)rotate({MASK_TILT})scale(1.05)">'
-        f'<path d="M-235-145H235V110H-235Z" fill="{colour}" mask="url(#cut)"/></g>'
+        f'<path d="M-235-145H235V110H-235Z" fill="{palette.ink}" mask="url(#cut)"/></g>'
     )
 
 
@@ -259,29 +287,54 @@ def lockup(palette, font):
     return emblem(palette) + name, right
 
 
+def avatar(palette, background):
+    """Draw the square avatar. The background makes it clear on all page colours."""
+    return (
+        f'<path d="M0 0H512V512H0Z" fill="{background}"/>'
+        + diamond(palette, 250) + placed_mask(palette, .97, 270)
+    )
+
+
+def write_logo(output, name, draw, view_box, palettes, suffixes=("light", "dark")):
+    """Write one logo as an adaptive SVG, and as fixed SVG and PNG files.
+
+    output: the directory for the files.
+    name: the file name without the variant or the extension.
+    draw: a function that gets a palette and returns the SVG body.
+    view_box: (x, y, width, height) in canvas units.
+    palettes: the light and dark palettes.
+    suffixes: the file name endings of the two fixed variants.
+    """
+    fixed = [svg(draw(palette), view_box) for palette in palettes]
+    for suffix, content in zip(suffixes, fixed):
+        (output / f"{name}-{suffix}.svg").write_text(content, encoding="utf-8")
+        width = 2048 if view_box[2] > 1024 else 1024
+        rasterize(content, width).save(output / f"{name}-{suffix}.png", optimize=True)
+    adaptive = add_dark_mode(fixed[0], *(asdict(palette) for palette in palettes))
+    (output / f"{name}.svg").write_text(adaptive, encoding="utf-8")
+
+
 def build(output):
-    """Write all SVG, PNG and ICO files to the output directory."""
+    """Write all logo files to the output directory."""
     output.mkdir(parents=True, exist_ok=True)
-    light, dark = Palette(), Palette(ink="#F4F1EA")
     font = TTFont(SOURCE_DIR / "LibreBodoni-Medium.woff2")
     square, wide = (0, 0, 512, 512), (-48, -12, 608, 536)
-    svg = partial(svg_tools.svg, title="OpenPCOMM")
-    files = {
-        "openpcomm-emblem": svg(emblem(light), wide),
-        "openpcomm-icon": svg(icon(light), square),
-        "openpcomm-icon-small": svg(small_icon(light), square),
-        "openpcomm-mono-black": svg(mono("#000"), square),
-        "openpcomm-mono-white": svg(mono("#fff"), square),
-    }
-    for suffix, palette in (("light", light), ("dark", dark)):
-        body, right = lockup(palette, font)
-        files[f"openpcomm-lockup-{suffix}"] = svg(body, (-48, -12, right + 72, 536))
-    for name, content in files.items():
-        (output / f"{name}.svg").write_text(content, encoding="utf-8")
-        width = 2048 if "lockup" in name else 1024
-        rasterize(content, width).save(output / f"{name}.png", optimize=True)
+    right = lockup(LIGHT, font)[1]
+    full, one_colour = (LIGHT, DARK), (MONO_LIGHT, MONO_DARK)
+
+    write_logo(output, "openpcomm-emblem", emblem, wide, full)
+    write_logo(output, "openpcomm-icon", icon, square, full)
+    write_logo(output, "openpcomm-icon-small", small_icon, square, full)
+    write_logo(output, "openpcomm-mono", mono, square, one_colour, ("black", "white"))
+    write_logo(
+        output, "openpcomm-lockup", lambda palette: lockup(palette, font)[0],
+        (-48, -12, right + 72, 536), full,
+    )
+    rasterize(svg(avatar(DARK, LIGHT.teal), square), 1024).save(
+        output / "openpcomm-avatar.png", optimize=True
+    )
     write_windows_icon(
-        files["openpcomm-icon-small"], files["openpcomm-icon"], output / "openpcomm.ico"
+        svg(small_icon(LIGHT), square), svg(icon(LIGHT), square), output / "openpcomm.ico"
     )
 
 

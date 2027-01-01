@@ -1,6 +1,6 @@
 # Logo details
 
-## Colours
+## Light colours
 
 | Part | Main | Shade | Cut edge of the eye |
 | --- | --- | --- | --- |
@@ -11,8 +11,41 @@
 | Terminal case | `#DCD5C6` | `#B3AA98` | None |
 | Screen and eyes | `#0B1512` | None | None |
 | Prompt | `#4BF08A` | None | None |
-| Name on a light background | `#14202B` | None | None |
-| Name on a dark background | `#F4F1EA` | None | None |
+| Name | `#14202B` | None | None |
+
+## Dark colours
+
+| Part | Main | Shade | Cut edge of the eye |
+| --- | --- | --- | --- |
+| Mask, left | `#EC4050` | `#A81F33` | `#FF9AA2` |
+| Mask, right | `#4568F2` | `#2C43B8` | `#A3B5FF` |
+| Ribbon | `#F0C264` | `#BD8730` | None |
+| Diamond | `#2A8C8A` | None | None |
+| Terminal case | `#C9C2B3` | `#938B7B` | None |
+| Name | `#F4F1EA` | None | None |
+
+The screen, the eyes and the prompt do not change.
+
+## Dark mode
+
+| File | Behaviour |
+| --- | --- |
+| `name.svg` | Uses `prefers-color-scheme` to select the colours |
+| `name-light.svg`, `name-light.png` | Always light |
+| `name-dark.svg`, `name-dark.png` | Always dark |
+
+An adaptive file obeys the browser or the operating system. It does not obey a theme
+switch on the page. If a page has its own theme switch, use the two fixed files. GitHub
+is an example. Use this code in a GitHub README file:
+
+```html
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="logo/openpcomm-lockup-dark.svg">
+  <img src="logo/openpcomm-lockup-light.svg" alt="OpenPCOMM" width="640">
+</picture>
+```
+
+A program that does not support `prefers-color-scheme` shows the light colours.
 
 ## Depth
 
